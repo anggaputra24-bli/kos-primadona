@@ -142,6 +142,32 @@ test.describe('Website publik', () => {
     else expect(h).toBeLessThan(vh * 0.75);
   });
 
+  test('HP: foto melayang & angka langkah tidak menimpa teks saat digulir', async ({ page }) => {
+    test.skip(page.viewportSize().width > 640, 'khusus HP');
+    await page.goto('/');
+    await expect(page.getByText('Kamar A1').first()).toBeVisible();
+    const check = () => page.evaluate(() => {
+      const hit = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+      const box = e => e.getBoundingClientRect();
+      const out = [];
+      const text = box(document.querySelector('.lx-statement p'));
+      document.querySelectorAll('.lx-drift img').forEach((img, i) => { if (hit(box(img), text)) out.push(`foto ${i + 1}`); });
+      document.querySelectorAll('.steps li').forEach((li, i) => {
+        const num = box(li.querySelector('span'));
+        if (hit(num, box(li.querySelector('h3'))) || hit(num, box(li.querySelector('p')))) out.push(`langkah ${i + 1}`);
+      });
+      return out;
+    });
+    for (const sel of ['.lx-statement', '.steps']) {
+      const top = await page.locator(sel).evaluate(el => el.getBoundingClientRect().top + scrollY);
+      for (const off of [-500, -250, 0, 250]) {
+        await page.evaluate(y => window.scrollTo(0, y), Math.max(0, top + off));
+        await page.waitForTimeout(250);
+        expect(await check()).toEqual([]);
+      }
+    }
+  });
+
   test('detail kamar menampilkan beberapa foto yang bisa digeser', async ({ page }) => {
     await page.goto('/kamar/1');
     await expect(page.getByRole('heading', { name: 'Kamar A1' })).toBeVisible();

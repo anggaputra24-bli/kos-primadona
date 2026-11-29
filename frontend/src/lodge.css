@@ -867,7 +867,11 @@ html.intro-playing .lx-hero-copy > *, html.intro-playing .lx-bar { animation-pla
   /* judul bagian & paragraf */
   .lodge .sec-head h2 { font-size:clamp(28px, 8.4vw, 36px); }
   .lodge .sec-head p { font-size:13.5px; }
-  .lx-statement { padding:110px var(--pad); }
+  /* foto melayang kecil & hanya di area kosong atas/bawah, gerakannya pendek → tidak menimpa teks */
+  .lx-statement { padding:150px var(--pad); }
+  .lx-drift img { width:18vw; max-width:76px; border-radius:12px; }
+  .lx-drift .d1 { left:4%; top:14px; --v:30px; }
+  .lx-drift .d2 { right:4%; top:auto; bottom:14px; --v:30px; }
   .lx-statement p { font-size:clamp(22px, 6.4vw, 28px); }
   .lx-perks > div { gap:14px; padding:14px 0; }
   .lx-perks svg { width:38px !important; height:38px !important; padding:9px; }
@@ -875,6 +879,9 @@ html.intro-playing .lx-hero-copy > *, html.intro-playing .lx-bar { animation-pla
   .lx-perks small { font-size:13px; }
   .lx-stats b { font-size:clamp(34px, 10vw, 44px); }
   .lodge .steps h3 { margin-top:10px; font-size:16px; }
+  /* langkah bertumpuk ke bawah: angka 01./02./03. tidak ikut bergerak agar tidak menimpa teks */
+  .lodge .steps span[data-parallax] { translate:none; }
+  .lodge .steps span { font-size:40px; }
   /* kartu kamar: lebih pendek & teks lebih kecil */
   .lodge .room-list { gap:14px; }
   .lodge .rcard { aspect-ratio:5/4; border-radius:var(--r-sm); }
