@@ -33,6 +33,8 @@ Perubahan di `backend/index.js` perlu restart server (`Ctrl+C` lalu jalankan lag
 - `frontend/src/lodge.css` — tema utama (token warna, website publik, admin, intro, animasi).
 - `frontend/src/site.css` — dasar bersama, jendela kode rahasia, tata letak dashboard & laci menu.
 - `frontend/src/styles.css` — halaman login admin (maskot).
+- `referensi/` — bahan referensi (gambar, video, PDF); link website dicatat di `referensi/README.md`.
+  Simpan referensi baru di sini. Isinya tidak ikut ke GitHub kecuali README, dan jangan dipakai langsung oleh kode website.
 - `tests/api/` — tes API · `tests/e2e/` — spec Playwright + `fixtures.mjs` (foto/peta/font ditiru) + `helpers.mjs`.
 
 ## Online (Vercel)

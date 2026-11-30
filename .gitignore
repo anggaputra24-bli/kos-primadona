@@ -9,7 +9,9 @@ frontend/dist/
 backend/data.json
 backend/uploads/
 
-# Video referensi lokal
+# Bahan referensi lokal (hanya README-nya yang ikut ke GitHub)
+referensi/*
+!referensi/README.md
 *.mp4
 
 # Hasil tes (data sementara, laporan, screenshot)

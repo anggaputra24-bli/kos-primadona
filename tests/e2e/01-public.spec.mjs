@@ -168,6 +168,31 @@ test.describe('Website publik', () => {
     }
   });
 
+  test('HP: foto melayang & angka langkah bergerak ke samping tanpa membuat halaman melebar', async ({ page }) => {
+    test.skip(page.viewportSize().width > 640, 'khusus HP');
+    await page.goto('/');
+    await expect(page.getByText('Kamar A1').first()).toBeVisible();
+    // Geser translate (x, y) tiap elemen saat bagiannya baru masuk dari bawah dan saat hampir lewat di atas.
+    const moves = async (section, items) => {
+      const shifts = [];
+      const { top, height } = await page.locator(section).evaluate(el => ({ top: el.getBoundingClientRect().top + scrollY, height: el.offsetHeight }));
+      for (const y of [top - page.viewportSize().height + 60, top + height - 100]) {
+        await page.evaluate(v => window.scrollTo(0, v), Math.max(0, y));
+        await page.waitForTimeout(1200);
+        shifts.push(await page.locator(items).evaluateAll(els => els.filter(e => getComputedStyle(e).display !== 'none')
+          .map(e => { const [x, v] = getComputedStyle(e).translate.split(' ').map(parseFloat); return { x: x || 0, y: v || 0 }; })));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      }
+      return shifts[0].map((a, i) => ({ x: Math.abs(a.x - shifts[1][i].x), y: Math.abs(a.y - shifts[1][i].y) }));
+    };
+    const photos = await moves('.lx-statement', '.lx-drift img');
+    expect(photos).toHaveLength(2);
+    for (const m of photos) { expect(m.x).toBeGreaterThan(60); expect(m.y).toBeLessThanOrEqual(30); }
+    const numbers = await moves('.steps', '.steps span');
+    expect(numbers).toHaveLength(3);
+    for (const m of numbers) { expect(m.x).toBeGreaterThan(10); expect(m.y).toBe(0); }
+  });
+
   test('detail kamar menampilkan beberapa foto yang bisa digeser', async ({ page }) => {
     await page.goto('/kamar/1');
     await expect(page.getByRole('heading', { name: 'Kamar A1' })).toBeVisible();
