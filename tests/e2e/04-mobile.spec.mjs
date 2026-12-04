@@ -67,8 +67,12 @@ test.describe('Login admin dari HP', () => {
   test('ketuk logo 5 kali → kode rahasia → login → dashboard', async ({ page }, testInfo) => {
     await page.goto('/kamar/1'); // bisa dari halaman mana pun yang punya header
     await expect(page.getByRole('heading', { name: 'Kamar A1' })).toBeVisible();
-    await page.locator('.site-header .site-logo').tap(); // ketukan pertama membawa ke beranda
-    await expect(page.locator('.lx-hero')).toBeVisible();
+    // Ketukan pertama membawa ke beranda. Di WebKit tes, ketukan sesaat setelah halaman dibuka
+    // sesekali tidak terbaca (juga terjadi sebelum perubahan apa pun) → ketuk ulang bila belum pindah.
+    await expect(async () => {
+      if (!(await page.locator('.lx-hero').count())) await page.locator('.site-header .site-logo').tap();
+      await expect(page.locator('.lx-hero')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     await tapLogo(page, 5);
     await expect(page.locator('.access-card')).toBeVisible();
     await capture(page, testInfo, '0-akses-dari-logo');

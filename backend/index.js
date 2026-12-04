@@ -134,18 +134,18 @@ const seed = {
   locations: [
     {
       id: 1, nama_lokasi: 'Kos Primadona 1',
-      alamat: 'Jl. Raya Sumbersari No. 18, Jember',
+      alamat: 'Sekitar Alun-alun Gresik, Gresik Kota',
       nomor_whatsapp: '6281234567890',
-      peta_embed: 'https://www.google.com/maps?q=Jember&output=embed',
-      info_lingkungan: '5 menit ke kampus, dekat Indomaret, warung makan, dan halte umum.',
+      peta_embed: 'https://www.google.com/maps?q=Alun-alun+Gresik&output=embed',
+      info_lingkungan: 'Di pusat Gresik Kota, dekat minimarket, warung makan, dan transportasi umum.',
       peraturan: ['Tidak boleh membawa hewan peliharaan.', 'Jam malam pukul 23.00 WIB.', 'Tamu boleh berkunjung maksimal sampai pukul 22.00.', 'Dilarang merokok di dalam kamar.']
     },
     {
       id: 2, nama_lokasi: 'Kos Primadona 2',
-      alamat: 'Jl. Kalimantan No. 42, Jember',
+      alamat: 'Kecamatan Gresik, Gresik Kota',
       nomor_whatsapp: '6289876543210',
-      peta_embed: 'https://www.google.com/maps?q=Universitas+Jember&output=embed',
-      info_lingkungan: 'Berada di pusat kota, 3 menit ke universitas, minimarket, ATM, dan area kuliner.',
+      peta_embed: 'https://www.google.com/maps?q=Kecamatan+Gresik%2C+Kabupaten+Gresik&output=embed',
+      info_lingkungan: 'Di area Gresik Kota, dekat minimarket, ATM, dan area kuliner.',
       peraturan: ['Menjaga kebersihan area bersama.', 'Tidak boleh membuat keributan.', 'Tamu wajib lapor pengelola.', 'Pembayaran paling lambat tanggal 5 setiap bulan.']
     }
   ],
@@ -166,11 +166,27 @@ const seed = {
 seed.rooms.forEach(r => { r.photos = sampleGallery(r.foto) || [r.foto]; });
 
 // Lengkapi / perbaiki data lama. Mengembalikan true bila ada yang perlu disimpan.
+// Lokasi contoh lama (Jember) yang alamatnya belum pernah diubah admin → ganti ke data contoh Gresik Kota.
+// Lokasi yang alamatnya sudah diubah admin tidak disentuh.
+const OLD_SAMPLE_LOCATIONS = {
+  'Jl. Raya Sumbersari No. 18, Jember': { peta_embed: 'https://www.google.com/maps?q=Jember&output=embed', info_lingkungan: '5 menit ke kampus, dekat Indomaret, warung makan, dan halte umum.', to: 0 },
+  'Jl. Kalimantan No. 42, Jember': { peta_embed: 'https://www.google.com/maps?q=Universitas+Jember&output=embed', info_lingkungan: 'Berada di pusat kota, 3 menit ke universitas, minimarket, ATM, dan area kuliner.', to: 1 },
+};
+
 function prepare(d) {
   let changed = false;
   if (!d.status_history) d.status_history = [];
   if (!d.payments) d.payments = [];
   if (!d.admin.token_version) d.admin.token_version = 0;
+  d.locations.forEach(l => {
+    const old = OLD_SAMPLE_LOCATIONS[l.alamat];
+    if (!old) return;
+    const sample = seed.locations[old.to];
+    l.alamat = sample.alamat;
+    if (l.peta_embed === old.peta_embed) l.peta_embed = sample.peta_embed;
+    if (l.info_lingkungan === old.info_lingkungan) l.info_lingkungan = sample.info_lingkungan;
+    changed = true;
+  });
   // Link peta lama yang tersimpan dalam bentuk lain (mis. kode <iframe> lengkap) → ubah ke link embed.
   d.locations.forEach(l => {
     const embed = normalizeMapEmbed(l.peta_embed);

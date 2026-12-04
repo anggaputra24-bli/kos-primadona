@@ -333,6 +333,8 @@ html:has(.lodge), body:has(.lodge) { background:#faf7f3; }
 .lodge .dhead { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:28px; }
 .lodge .dhead h1 { margin:0 0 14px; font-size:clamp(48px, 7vw, 112px); line-height:.92; letter-spacing:-.055em; color:var(--text); }
 .lodge .dhead .loc-addr { margin:0; }
+.lodge .dtags { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.lodge .dtag { padding:8px 14px; border-radius:999px; background:var(--clay-soft); color:var(--clay-2); font-size:13px; font-weight:600; }
 .lodge .dhead .avail { padding:8px 14px; border-radius:999px; background:var(--surface); border:1px solid var(--line); font-size:13px; font-weight:600; }
 .lodge:not(.adm) .avail.yes { color:var(--clay-2); }
 .lodge:not(.adm) .avail.no { color:var(--muted); }

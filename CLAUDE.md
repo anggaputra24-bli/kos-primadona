@@ -1,6 +1,6 @@
 # Kos Primadona — catatan untuk Claude
 
-Website kos bulanan di Jember: katalog kamar untuk pengunjung + dashboard admin (kamar, lokasi, peraturan,
+Website kos wanita bulanan di Gresik Kota: katalog kamar untuk pengunjung + dashboard admin (kamar, lokasi, peraturan,
 penghuni, pembayaran, riwayat status, ekspor Excel). Detail desain di [DESIGN.md](DESIGN.md),
 pekerjaan tertunda di [TODO.md](TODO.md), panduan lengkap untuk manusia di [README.md](README.md).
 

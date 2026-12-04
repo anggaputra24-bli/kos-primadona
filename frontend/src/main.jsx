@@ -206,7 +206,7 @@ function Header() {
       <div className="site-wrap site-header-row">
         <Link className="site-logo" to="/">
           <img src="/primadona-mark.svg" alt="" />
-          <span>Kos Primadona<small>Kos bulanan di Jember</small></span>
+          <span>Kos Primadona<small>Kos wanita di Gresik</small></span>
         </Link>
         <nav className="site-nav">
           <div className="site-nav-links">
@@ -315,10 +315,10 @@ function Home() {
           {rooms.slice(0, 4).map((r, i) => <img key={r.id} className={`lx-float f${i + 1}`} src={r.foto} alt="" loading="lazy" onError={e => { e.currentTarget.src = PHOTO_FALLBACK; }} />)}
         </div>
         <div className="site-wrap lx-hero-copy">
-          <p className="lx-eyebrow">Kos bulanan · Jember, Jawa Timur</p>
+          <p className="lx-eyebrow">Kos wanita · Gresik Kota, Jawa Timur</p>
           <h1 className="lx-title">Kamar Nyaman.<span>Hidup Lebih Tenang.</span></h1>
           <div className="lx-hero-foot">
-            <p className="lx-lead">Dua bangunan di Jember dengan kamar berperabot, harga bulanan yang jelas, dan pengelola yang bisa dihubungi langsung.</p>
+            <p className="lx-lead">Kos khusus wanita di Gresik Kota: dua bangunan dengan kamar berperabot, harga bulanan yang jelas, dan pengelola yang bisa dihubungi langsung.</p>
           </div>
           <a className="lx-scroll" href="#kamar" aria-hidden="true" tabIndex={-1}><span>+</span>Gulir untuk menjelajah</a>
         </div>
@@ -327,19 +327,19 @@ function Home() {
       <section className="lx-under-hero">
         <div className="site-wrap">
           <div className="lx-bar">
-            <div>{Icon.pin}<p><small>Lokasi</small><b>Jember · {locations.length || '–'} bangunan</b></p></div>
-            <div>{Icon.home}<p><small>Jenis sewa</small><b>Kos bulanan</b></p></div>
+            <div>{Icon.pin}<p><small>Lokasi</small><b>Gresik Kota · {locations.length || '–'} bangunan</b></p></div>
+            <div>{Icon.home}<p><small>Jenis kos</small><b>Kos wanita, bulanan</b></p></div>
             <div>{Icon.tag}<p><small>Harga mulai</small><b>{minPrice ? `Rp${rupiah(minPrice)}` : '–'}/bulan</b></p></div>
             <div>{Icon.key}<p><small>Kamar kosong</small><b>{loading ? '–' : <CountUp value={available.length} />} dari {rooms.length || '–'}</b></p></div>
             <a className="lx-bar-btn" href="#kamar"><i aria-hidden="true" />Cari kamar{Icon.chevron}</a>
           </div>
         </div>
       </section>
-      <ScrollStatement photos={rooms.slice(2, 6).map(r => r.foto)} text="Kamar berperabot, harga bulanan yang jelas, dan pengelola yang bisa dihubungi langsung, di dua lokasi strategis di Jember." />
+      <ScrollStatement photos={rooms.slice(2, 6).map(r => r.foto)} text="Kos khusus wanita dengan kamar berperabot, harga bulanan yang jelas, dan pengelola yang bisa dihubungi langsung, di dua lokasi strategis di Gresik Kota." />
       <section className="site-wrap lx-perks" aria-label="Keunggulan">
         <div data-reveal>{Icon.sofa}<p><b>Kamar berperabot</b><small>Kasur, lemari, dan fasilitas sesuai tiap kamar.</small></p></div>
         <div data-reveal style={{ '--i': 1 }}>{Icon.tag}<p><b>Harga jelas</b><small>Harga bulanan tertera di setiap kamar.</small></p></div>
-        <div data-reveal style={{ '--i': 2 }}>{Icon.cap}<p><b>Dekat kampus</b><small>Dua lokasi strategis di Jember.</small></p></div>
+        <div data-reveal style={{ '--i': 2 }}>{Icon.cap}<p><b>Dekat kampus</b><small>Dua lokasi strategis di Gresik Kota.</small></p></div>
         <div data-reveal style={{ '--i': 3 }}>{Icon.chat}<p><b>Langsung ke pengelola</b><small>Tanya dan atur survei lewat WhatsApp.</small></p></div>
       </section>
       <main>
@@ -395,7 +395,7 @@ function Home() {
           <div className="site-wrap">
             <div className="sec-head" data-reveal>
               <SecIndex n="02">Lokasi</SecIndex>
-              <h2>Dua bangunan di Jember.</h2>
+              <h2>Dua bangunan di Gresik Kota.</h2>
               <p>Dua bangunan, masing-masing dengan pengelola dan nomor WhatsApp sendiri.</p>
             </div>
             <div className="loc-grid">
@@ -453,7 +453,7 @@ function Home() {
         <div className="lx-marquee" aria-hidden="true">
           <div className="lx-marquee-track">
             {[0, 1].map(k => (
-              <span key={k}>{['Kamar berperabot', 'AC', 'WiFi', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'Dekat kampus', 'Harga bulanan'].map(t => <React.Fragment key={t}><b>{t}</b><i>+</i></React.Fragment>)}</span>
+              <span key={k}>{['Khusus wanita', 'Kamar berperabot', 'AC', 'WiFi', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'Dekat kampus', 'Harga bulanan'].map(t => <React.Fragment key={t}><b>{t}</b><i>+</i></React.Fragment>)}</span>
             ))}
           </div>
         </div>
@@ -559,7 +559,10 @@ function Detail() {
             <h1>{room.nama_kamar}</h1>
             <p className="loc-addr">{Icon.pin}{room.lokasi.nama_lokasi} · {room.lokasi.alamat}</p>
           </div>
-          <span className={`avail ${free ? 'yes' : 'no'}`}>{free ? 'Tersedia' : 'Terisi'}</span>
+          <div className="dtags">
+            <span className="dtag">Khusus wanita</span>
+            <span className={`avail ${free ? 'yes' : 'no'}`}>{free ? 'Tersedia' : 'Terisi'}</span>
+          </div>
         </div>
 
         <div className="dgrid">
@@ -1586,7 +1589,7 @@ function Footer() {
       <div className="site-wrap foot-grid">
         <div className="foot-brand">
           <Link className="site-logo light" to="/"><img src="/primadona-mark.svg" alt="" /><span>Kos Primadona</span></Link>
-          <p>Kos bulanan di Jember. Dikelola langsung oleh pemilik.</p>
+          <p>Kos wanita bulanan di Gresik Kota. Dikelola langsung oleh pemilik.</p>
         </div>
         {locations.map(l => (
           <div key={l.id}>
@@ -1602,7 +1605,7 @@ function Footer() {
           <a href="/#cara-sewa">Cara menyewa</a>
         </div>
       </div>
-      <div className="site-wrap foot-bottom">© {new Date().getFullYear()} Kos Primadona, Jember</div>
+      <div className="site-wrap foot-bottom">© {new Date().getFullYear()} Kos Primadona, Gresik</div>
     </footer>
   );
 }

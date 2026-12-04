@@ -193,6 +193,17 @@ test.describe('Website publik', () => {
     for (const m of numbers) { expect(m.x).toBeGreaterThan(10); expect(m.y).toBe(0); }
   });
 
+  test('website menyebut bahwa ini kos khusus wanita', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle(/Kos Wanita/);
+    await expect(page.locator('.lx-eyebrow')).toHaveText(/Kos wanita/);
+    await expect(page.locator('.lx-bar')).toContainText('Kos wanita');
+    await expect(page.locator('.site-footer')).toContainText('Kos wanita');
+    await page.goto('/kamar/1');
+    await expect(page.locator('.dhead .dtag')).toHaveText('Khusus wanita');
+    await expect(page.locator('.dhead .avail')).toBeVisible();
+  });
+
   test('detail kamar menampilkan beberapa foto yang bisa digeser', async ({ page }) => {
     await page.goto('/kamar/1');
     await expect(page.getByRole('heading', { name: 'Kamar A1' })).toBeVisible();
