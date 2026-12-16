@@ -73,6 +73,12 @@ cd D:\ProjectMPPL
 npm install
 ```
 
+3. Buat file `.env` di folder utama (salin dari `.env.example`), lalu isi dua nilai rahasia:
+   - `ADMIN_ACCESS_CODE`: kode rahasia untuk membuka login admin, minimal 16 karakter
+   - `JWT_SECRET`: teks acak minimal 32 karakter (cara membuatnya ada di `.env.example`)
+
+   File `.env` tidak ikut ke GitHub. Setiap orang membuat sendiri di laptopnya, jangan dibagikan.
+
 ## Menjalankan Aplikasi
 
 Untuk membuka login admin:
@@ -134,9 +140,10 @@ http://localhost:3001
 
 Vite sudah dikonfigurasi untuk meneruskan request `/api` dan `/uploads` ke backend.
 
-## Akun Admin Demo
+## Login Admin Pertama Kali
 
-Untuk membuka login, tekan `Ctrl+Z` di halaman website (di luar kolom isian), masukkan kode rahasia, lalu login menggunakan akun berikut:
+Untuk membuka login, tekan `Ctrl+Z` di halaman website (di luar kolom isian) atau ketuk logo 5× di HP, masukkan kode rahasia, lalu login.
+Data baru (belum ada `backend/data.json`) memakai akun bawaan berikut:
 
 ```text
 Username: admin
@@ -149,7 +156,8 @@ Alamat halaman login setelah kode rahasia berhasil diverifikasi:
 http://localhost:5173/admin/login
 ```
 
-Segera ganti password bawaan ini lewat menu **Profil admin**.
+**Segera ganti password bawaan ini** lewat menu **Profil admin**, karena siapa pun yang membaca kode proyek ini tahu password bawaannya.
+Password bawaan tidak ditampilkan di halaman login, dan dashboard memberi peringatan selama password belum diganti.
 
 ## Pengujian
 

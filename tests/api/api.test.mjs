@@ -230,6 +230,44 @@ describe('Pembayaran', () => {
   });
 });
 
+describe('Keamanan tambahan', () => {
+  test('API tidak bisa dipanggil dari website lain (tanpa CORS)', async () => {
+    const res = await fetch(`${BASE}/api/kamar`, { headers: { Origin: 'https://website-lain.example' } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), null);
+    const pre = await fetch(`${BASE}/api/auth/login`, { method: 'OPTIONS', headers: { Origin: 'https://website-lain.example', 'Access-Control-Request-Method': 'POST' } });
+    assert.equal(pre.headers.get('access-control-allow-origin'), null);
+  });
+
+  test('isian lokasi divalidasi: kolom wajib, nomor WhatsApp, kolom asing dibuang', async () => {
+    const token = (await login()).body.token;
+    const base = { nama_lokasi: 'Kos Uji', alamat: 'Jl. Uji No. 1, Gresik', nomor_whatsapp: '0812-3456-7890' };
+    assert.equal((await call('POST', '/api/lokasi', { token, body: { ...base, nama_lokasi: '  ' } })).status, 400, 'nama kosong');
+    assert.equal((await call('POST', '/api/lokasi', { token, body: { nama_lokasi: 'Kos Uji', alamat: 'x' } })).status, 400, 'tanpa nomor WA');
+    const badPhone = await call('POST', '/api/lokasi', { token, body: { ...base, nomor_whatsapp: '12345' } });
+    assert.equal(badPhone.status, 400);
+    assert.match(badPhone.body.message, /WhatsApp/);
+    assert.equal((await call('POST', '/api/lokasi', { token, body: { ...base, alamat: ['bukan', 'teks'] } })).status, 400, 'bukan teks');
+
+    const created = await call('POST', '/api/lokasi', { token, body: { ...base, admin: 'diretas', id: 1, peraturan: 'x' } });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.nomor_whatsapp, '6281234567890', 'nomor dirapikan ke format 62');
+    assert.ok(!('admin' in created.body), 'kolom asing dibuang');
+    assert.notEqual(created.body.id, 1);
+    assert.deepEqual(created.body.peraturan, []);
+
+    const id = created.body.id;
+    const upd = await call('PUT', `/api/lokasi/${id}`, { token, body: { alamat: '  Jl. Baru No. 2, Gresik  ', tenant: 'x' } });
+    assert.equal(upd.status, 200);
+    assert.equal(upd.body.alamat, 'Jl. Baru No. 2, Gresik');
+    assert.equal(upd.body.nama_lokasi, 'Kos Uji', 'kolom yang tidak dikirim tetap');
+    assert.ok(!('tenant' in upd.body));
+    assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { nomor_whatsapp: 'abc' } })).status, 400);
+    assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { nama_lokasi: '' } })).status, 400);
+    assert.equal((await call('DELETE', `/api/lokasi/${id}`, { token })).status, 200);
+  });
+});
+
 describe('Ganti password', () => {
   test('aturan password dan pencabutan sesi lama', async () => {
     const { body: { token } } = await login();

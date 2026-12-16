@@ -780,7 +780,6 @@ function Login() {
           <p className="auth-status" aria-live="polite">{status}</p>
           <div className="auth-foot">
             <Link to="/">← Kembali ke beranda</Link>
-            <small>Demo: admin / admin123</small>
           </div>
         </form>
       </div>

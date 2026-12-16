@@ -124,6 +124,18 @@ test.describe('Menu samping admin (laci)', () => {
     expect(size).toBeLessThan(1.5 * 1024 * 1024);
   });
 
+  test('judul halaman admin tidak terpotong (ekor huruf g/y/p utuh)', async ({ page, request }) => {
+    await loginByApi(page, request);
+    for (const tab of ['Ringkasan', 'Peraturan', 'Pembayaran', 'Riwayat status']) {
+      if (tab !== 'Ringkasan') await openTab(page, tab);
+      const h1 = page.locator('.adm-head h1');
+      await expect(h1).toHaveText(tab);
+      await page.waitForTimeout(900); // animasi judul selesai
+      const { scroll, client } = await h1.evaluate(el => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+      expect(scroll, tab).toBeLessThanOrEqual(client);
+    }
+  });
+
   test('form kamar: foto bisa dihapus dan dijadikan sampul', async ({ page, request }) => {
     await loginByApi(page, request);
     await page.locator('.adm-table tbody tr').filter({ hasText: 'Kamar B2' }).getByRole('button', { name: /Ubah|Edit/ }).first().click();

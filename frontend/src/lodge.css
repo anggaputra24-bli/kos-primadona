@@ -596,7 +596,8 @@ html:has(.lodge), body:has(.lodge) { background:#faf7f3; }
 .lodge.adm .adm-head p { display:inline-flex; align-items:center; gap:10px; margin:0 0 10px; font-size:12px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--text-2); }
 .lodge.adm .adm-head p::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--clay); }
 .lodge.adm .adm-head h1 { font-size:clamp(40px, 4.6vw, 72px); line-height:.95; letter-spacing:-.05em; }
-.lodge.adm .adm-title { overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
+/* ruang bawah cukup untuk ekor huruf (g, y, p) — judul disembunyikan di luar kotak hanya untuk animasi muncul */
+.lodge.adm .adm-title { overflow:hidden; padding-bottom:.2em; margin-bottom:-.2em; }
 .lodge.adm .adm-title span { display:inline-block; }
 .lodge.adm .adm-head-title { align-items:flex-end; gap:18px; }
 .lodge.adm .adm-menu-btn { width:52px; height:52px; border-radius:50%; border-color:var(--line); background:var(--surface); color:var(--text); box-shadow:none; }

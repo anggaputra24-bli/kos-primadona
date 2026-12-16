@@ -1,7 +1,6 @@
 require('dotenv').config();
 
 const express = require('express');
-const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
@@ -31,7 +30,8 @@ let adminAccessTickets = new Map();
 if (!storage.useBlob && !process.env.VERCEL) fs.mkdirSync(uploadsDir, { recursive: true });
 
 app.disable('x-powered-by');
-app.use(cors());
+// Tanpa CORS: website dan API berada di alamat yang sama (Vercel, atau proxy Vite di laptop),
+// jadi browser menolak website lain yang mencoba memanggil API ini.
 app.use(express.json({ limit: '100kb' }));
 if (storage.useBlob) {
   // Mode online: foto diambil dari Vercel Blob, tetap lewat alamat /uploads/<nama-file>.
@@ -379,26 +379,45 @@ app.get('/api/kamar/:id', (req, res) => {
   res.json({ ...publicRoom(room, req), lokasi: db.locations.find(l => l.id === room.lokasi_id) });
 });
 
-app.post('/api/lokasi', auth, (req, res) => {
-  const item = { id: Date.now(), peraturan: [], ...req.body };
-  if ('peta_embed' in item) {
-    const embed = normalizeMapEmbed(item.peta_embed);
-    if (embed === null) return res.status(400).json({ message: MAP_ERROR });
-    item.peta_embed = embed;
+// Isian lokasi: hanya kolom yang dikenal, dirapikan & dibatasi panjangnya; nomor WhatsApp dan peta diperiksa.
+// partial = true untuk ubah (PUT): kolom yang tidak dikirim tetap seperti semula.
+const LOCATION_FIELDS = { nama_lokasi: 80, alamat: 200, nomor_whatsapp: 20, info_lingkungan: 500, peta_embed: 4000 };
+const LOCATION_REQUIRED = { nama_lokasi: 'Nama lokasi', alamat: 'Alamat', nomor_whatsapp: 'Nomor WhatsApp' };
+function cleanLocation(body, partial) {
+  const out = {};
+  for (const [key, max] of Object.entries(LOCATION_FIELDS)) {
+    if (!(key in (body || {}))) continue;
+    if (typeof body[key] !== 'string') return { error: 'Isian lokasi tidak valid' };
+    out[key] = key === 'peta_embed' ? body[key].trim() : body[key].trim().slice(0, max);
   }
+  for (const [key, label] of Object.entries(LOCATION_REQUIRED)) {
+    if ((!partial || key in out) && !out[key]) return { error: `${label} wajib diisi` };
+  }
+  if ('nomor_whatsapp' in out) {
+    const phone = normalizePhone(out.nomor_whatsapp);
+    if (!/^62\d{8,13}$/.test(phone)) return { error: 'Nomor WhatsApp tidak valid. Contoh: 081234567890 atau 6281234567890' };
+    out.nomor_whatsapp = phone;
+  }
+  if ('peta_embed' in out) {
+    const embed = normalizeMapEmbed(out.peta_embed);
+    if (embed === null) return { error: MAP_ERROR };
+    out.peta_embed = embed;
+  }
+  return { data: out };
+}
+
+app.post('/api/lokasi', auth, (req, res) => {
+  const { data, error } = cleanLocation(req.body, false);
+  if (error) return res.status(400).json({ message: error });
+  const item = { id: Date.now(), info_lingkungan: '', peta_embed: '', ...data, peraturan: [] };
   db.locations.push(item); save(); res.status(201).json(item);
 });
 app.put('/api/lokasi/:id', auth, (req, res) => {
   const i = db.locations.findIndex(l => l.id === Number(req.params.id));
   if (i < 0) return res.status(404).json({ message: 'Lokasi tidak ditemukan' });
-  const b = { ...req.body };
-  delete b.id;
-  if ('peta_embed' in b) {
-    const embed = normalizeMapEmbed(b.peta_embed);
-    if (embed === null) return res.status(400).json({ message: MAP_ERROR });
-    b.peta_embed = embed;
-  }
-  db.locations[i] = { ...db.locations[i], ...b }; save(); res.json(db.locations[i]);
+  const { data, error } = cleanLocation(req.body, true);
+  if (error) return res.status(400).json({ message: error });
+  db.locations[i] = { ...db.locations[i], ...data }; save(); res.json(db.locations[i]);
 });
 app.delete('/api/lokasi/:id', auth, (req, res) => {
   db.locations = db.locations.filter(l => l.id !== Number(req.params.id));

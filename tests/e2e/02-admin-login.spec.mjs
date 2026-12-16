@@ -49,6 +49,13 @@ test.describe('Login admin', () => {
     await expect(page.locator('.adm-alert')).toContainText('password bawaan');
   });
 
+  test('halaman login tidak menampilkan username/password bawaan', async ({ page }) => {
+    await openLoginPage(page);
+    await expect(page.locator('.auth-card')).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('admin123');
+    await expect(page.locator('body')).not.toContainText(/demo/i);
+  });
+
   test('password salah ditolak', async ({ page }) => {
     await openLoginPage(page);
     await page.getByPlaceholder('Masukkan username').fill(ADMIN.username);
