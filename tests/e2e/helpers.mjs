@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { ACCESS_CODE, ADMIN } from '../support/test-env.mjs';
 
-export const API = 'http://localhost:3101';
+export const API = `http://localhost:${3101 + Number(process.env.E2E_SLOT || 0) * 10}`;
 
 /** Buka jendela kode rahasia dengan Ctrl+Z dan masuk ke halaman login. */
 export async function openLoginPage(page) {

@@ -209,15 +209,24 @@ html:has(.lodge), body:has(.lodge) { background:#faf7f3; }
 
 /* lokasi */
 .lodge .loc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px, 1.6vw, 24px); }
-.lodge .loc-item { padding:10px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--line); }
+.lodge .loc-item { display:flex; flex-direction:column; padding:10px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--line); }
 .lodge .loc-map { aspect-ratio:16/8; border-radius:calc(var(--r-lg) - 10px); overflow:hidden; background:var(--sand); }
 .lodge .loc-map iframe, .lodge .dmap iframe { width:100%; height:100%; border:0; display:block; filter:saturate(.8); }
-.lodge .loc-body { padding:22px 16px 10px; }
+.lodge .loc-body { flex:1; display:flex; flex-direction:column; padding:22px 16px 10px; }
+.lodge .loc-foot { margin-top:auto; } /* tombol kedua kartu sejajar walau isinya beda panjang */
 .lodge .loc-body h3 { margin:0 0 10px; font-size:clamp(24px, 2.2vw, 32px); font-weight:500; letter-spacing:-.04em; }
 .lodge .loc-body > p { margin:0 0 16px; color:var(--text-2); }
 .lodge .loc-addr { display:flex; align-items:flex-start; gap:8px; color:var(--muted) !important; font-size:14px; }
 .lodge .loc-addr svg { margin-top:3px; color:var(--clay); }
-.lodge .loc-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:16px; margin-top:8px; border-top:1px solid var(--line); font-size:14px; }
+/* info keamanan kos wanita di kartu lokasi */
+.lodge .loc-safe { margin:0 0 18px; padding:16px 18px; border-radius:var(--r-sm); background:var(--bg); border:1px solid var(--line); }
+.lodge .loc-safe h4 { display:flex; align-items:center; gap:8px; margin:0 0 12px; font:600 15px/1.3 var(--display); letter-spacing:-.02em; color:var(--text); }
+.lodge .loc-safe h4 svg { flex:none; width:20px; height:20px; color:var(--clay); }
+.lodge .loc-safe ul { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px 16px; margin:0; padding:0; list-style:none; }
+.lodge .loc-safe li { display:flex; align-items:flex-start; gap:8px; font-size:14px; line-height:1.4; color:var(--text-2); overflow-wrap:anywhere; }
+.lodge .loc-safe li svg { flex:none; width:16px; height:16px; margin-top:2px; color:var(--clay-2); }
+.lodge .flist li svg { flex:none; }
+.lodge .loc-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:16px; border-top:1px solid var(--line); font-size:14px; }
 .lodge .loc-foot b { font:500 30px var(--display); letter-spacing:-.04em; color:var(--text); margin-right:6px; }
 .lodge .loc-foot a { display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 20px; border-radius:999px; background:var(--clay); color:#fff; font-weight:600; }
 .lodge .loc-foot a:hover { background:var(--clay-2); }
@@ -638,6 +647,10 @@ html:has(.lodge), body:has(.lodge) { background:#faf7f3; }
 .lodge.adm .adm-alert { border:1px solid #f4cdbb; border-radius:var(--r-md); }
 .lodge.adm .adm-loc h3 { font-size:clamp(22px, 2vw, 28px); font-weight:500; letter-spacing:-.04em; }
 .lodge.adm .adm-fieldset legend { font-weight:600; }
+.lodge.adm .adm-safe > p { margin:0; font-size:13px; }
+.lodge.adm .adm-safe-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:4px 16px; }
+.lodge.adm .adm-safe-list label { flex-direction:row; align-items:center; gap:10px; min-height:40px; font-weight:500; cursor:pointer; }
+.lodge.adm .adm-safe-list input { flex:none; width:18px; height:18px; margin:0; padding:0; accent-color:var(--clay); }
 .lodge.adm .adm-form input, .lodge.adm .adm-form select, .lodge.adm .adm-form textarea, .lodge.adm .adm-rules input { border-radius:var(--r-sm); background:var(--surface); }
 .lodge.adm .adm-form input:focus, .lodge.adm .adm-form select:focus, .lodge.adm .adm-form textarea:focus, .lodge.adm .adm-rules input:focus {
   border-color:var(--clay); box-shadow:0 0 0 4px rgba(206,79,47,.14); }

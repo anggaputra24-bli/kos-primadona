@@ -403,13 +403,18 @@ function cleanLocation(body, partial) {
     if (embed === null) return { error: MAP_ERROR };
     out.peta_embed = embed;
   }
+  // Info keamanan: daftar teks pendek, tanpa baris kosong atau dobel.
+  if ('keamanan' in (body || {})) {
+    if (!Array.isArray(body.keamanan) || body.keamanan.some(x => typeof x !== 'string')) return { error: 'Info keamanan tidak valid' };
+    out.keamanan = [...new Set(body.keamanan.map(x => x.trim().slice(0, 120)).filter(Boolean))].slice(0, 15);
+  }
   return { data: out };
 }
 
 app.post('/api/lokasi', auth, (req, res) => {
   const { data, error } = cleanLocation(req.body, false);
   if (error) return res.status(400).json({ message: error });
-  const item = { id: Date.now(), info_lingkungan: '', peta_embed: '', ...data, peraturan: [] };
+  const item = { id: Date.now(), info_lingkungan: '', peta_embed: '', keamanan: [], ...data, peraturan: [] };
   db.locations.push(item); save(); res.status(201).json(item);
 });
 app.put('/api/lokasi/:id', auth, (req, res) => {

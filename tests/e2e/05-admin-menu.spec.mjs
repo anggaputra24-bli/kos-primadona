@@ -136,6 +136,43 @@ test.describe('Menu samping admin (laci)', () => {
     }
   });
 
+  test('info keamanan: diisi admin → tampil di beranda & detail kamar, dikosongkan → hilang', async ({ page, request }) => {
+    const openForm = async () => {
+      await openTab(page, 'Lokasi');
+      await page.getByRole('button', { name: 'Ubah Kos Primadona 1' }).click();
+    };
+    await page.goto('/');
+    await expect(page.locator('.loc-item').first()).toBeVisible();
+    await expect(page.locator('.loc-safe')).toHaveCount(0); // belum diisi: tidak ada klaim apa pun
+
+    await loginByApi(page, request);
+    await openForm();
+    await page.getByLabel('CCTV 24 jam').check();
+    await page.getByLabel('Lainnya (satu per baris)').fill('Jam malam pukul 22.00\n');
+    await page.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.locator('.adm-toast')).toContainText('berhasil disimpan');
+
+    await page.goto('/');
+    await expect(page.locator('.loc-safe')).toHaveCount(1);
+    await expect(page.locator('.loc-safe li')).toHaveText(['CCTV 24 jam', 'Jam malam pukul 22.00']);
+    await page.goto('/kamar/1');
+    const section = page.locator('.dsec').filter({ hasText: 'Keamanan kos wanita' });
+    await expect(section.locator('li')).toHaveText(['CCTV 24 jam', 'Jam malam pukul 22.00']);
+
+    // Dibuka lagi: isian lama terbaca, lalu dikosongkan.
+    await page.goto('/admin/dashboard');
+    await openForm();
+    await expect(page.getByLabel('CCTV 24 jam')).toBeChecked();
+    await expect(page.getByLabel('Lainnya (satu per baris)')).toHaveValue('Jam malam pukul 22.00');
+    await page.getByLabel('CCTV 24 jam').uncheck();
+    await page.getByLabel('Lainnya (satu per baris)').fill('');
+    await page.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.locator('.adm-toast')).toContainText('berhasil disimpan');
+    await page.goto('/kamar/1');
+    await expect(page.getByRole('heading', { name: 'Peraturan kos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Keamanan kos wanita' })).toHaveCount(0);
+  });
+
   test('form kamar: foto bisa dihapus dan dijadikan sampul', async ({ page, request }) => {
     await loginByApi(page, request);
     await page.locator('.adm-table tbody tr').filter({ hasText: 'Kamar B2' }).getByRole('button', { name: /Ubah|Edit/ }).first().click();

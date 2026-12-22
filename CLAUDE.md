@@ -23,6 +23,7 @@ pekerjaan tertunda di [TODO.md](TODO.md), panduan lengkap untuk manusia di [READ
 | `npm test` | tes API (`node:test`, server tes di port 3102) |
 | `npm run test:e2e` | tes Playwright: proyek `laptop` (Chrome), `iPhone 17`, `iPhone 17 Pro Max` (WebKit); server tes :3101/:5180 |
 | `npm run test:all` | keduanya |
+| `E2E_SLOT=1 npx playwright test --project="iPhone 17"` | menjalankan satu proyek dengan port & data sendiri, agar bisa bersamaan dengan proyek lain (slot 0 = default, untuk `laptop`) |
 
 Perubahan di `backend/index.js` perlu restart server (`Ctrl+C` lalu jalankan lagi).
 

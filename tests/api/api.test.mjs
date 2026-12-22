@@ -264,6 +264,13 @@ describe('Keamanan tambahan', () => {
     assert.ok(!('tenant' in upd.body));
     assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { nomor_whatsapp: 'abc' } })).status, 400);
     assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { nama_lokasi: '' } })).status, 400);
+    // Info keamanan: dirapikan, tanpa dobel, dan tidak hilang saat kolom lain diubah.
+    assert.deepEqual(created.body.keamanan, []);
+    const safe = await call('PUT', `/api/lokasi/${id}`, { token, body: { keamanan: [' CCTV 24 jam ', '', 'CCTV 24 jam', 'Ada penjaga kos'] } });
+    assert.deepEqual(safe.body.keamanan, ['CCTV 24 jam', 'Ada penjaga kos']);
+    assert.deepEqual((await call('PUT', `/api/lokasi/${id}`, { token, body: { alamat: 'Jl. X' } })).body.keamanan, ['CCTV 24 jam', 'Ada penjaga kos']);
+    assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { keamanan: 'CCTV' } })).status, 400);
+    assert.equal((await call('PUT', `/api/lokasi/${id}`, { token, body: { keamanan: [{ x: 1 }] } })).status, 400);
     assert.equal((await call('DELETE', `/api/lokasi/${id}`, { token })).status, 200);
   });
 });

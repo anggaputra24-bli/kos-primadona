@@ -160,6 +160,7 @@ function ScrollReveal() {
 }
 
 const Icon = {
+  shield: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" /><path d="m9 12 2.2 2.2L15.2 10" /></svg>,
   pin: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>,
   check: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>,
   arrow: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>,
@@ -408,6 +409,12 @@ function Home() {
                       <h3>{l.nama_lokasi}</h3>
                       <p className="loc-addr">{Icon.pin}{l.alamat}</p>
                       <p>{l.info_lingkungan}</p>
+                      {l.keamanan?.length > 0 && (
+                        <div className="loc-safe">
+                          <h4>{Icon.shield}Keamanan kos wanita</h4>
+                          <ul>{l.keamanan.map(k => <li key={k}>{Icon.check}{k}</li>)}</ul>
+                        </div>
+                      )}
                       <div className="loc-foot">
                         <span><b>{free}</b> kamar kosong</span>
                         <a href={`https://wa.me/${l.nomor_whatsapp}`} target="_blank" rel="noreferrer">Hubungi pengelola {Icon.arrow}</a>
@@ -586,6 +593,12 @@ function Detail() {
               <h2>Fasilitas kamar</h2>
               <ul className="flist">{room.fasilitas.map(f => <li key={f}>{Icon.check}{f}</li>)}</ul>
             </section>
+            {room.lokasi.keamanan?.length > 0 && (
+              <section className="dsec" data-reveal>
+                <h2>Keamanan kos wanita</h2>
+                <ul className="flist">{room.lokasi.keamanan.map(k => <li key={k}>{Icon.shield}{k}</li>)}</ul>
+              </section>
+            )}
             <section className="dsec" data-reveal>
               <h2>Peraturan kos</h2>
               <ol className="rlist">{room.lokasi.peraturan.map((p, i) => <li key={i}>{p}</li>)}</ol>
@@ -1510,11 +1523,26 @@ function RoomTable({ rooms, toggle, removeRoom, edit, locName, compact }) {
   );
 }
 
+// Info keamanan yang sering ditanyakan calon penghuni kos wanita. Admin cukup mencentang yang benar-benar ada.
+const SECURITY_OPTIONS = [
+  'CCTV 24 jam',
+  'Gerbang selalu terkunci',
+  'Setiap penghuni memegang kunci sendiri',
+  'Ada penjaga kos',
+  'Pemilik tinggal di lokasi',
+  'Tamu laki-laki dilarang masuk kamar',
+  'Ada jam malam',
+  'Area parkir di dalam pagar',
+];
+
 function LocationAdmin({ locations, rooms, refresh, setMessage }) {
   const [editing, setEditing] = useState(null);
   const submit = async e => {
     e.preventDefault();
-    const b = Object.fromEntries(new FormData(e.target));
+    const form = new FormData(e.target);
+    const keamanan = [...form.getAll('aman'), ...String(form.get('aman_lain') || '').split('\n')];
+    ['aman', 'aman_lain'].forEach(k => form.delete(k));
+    const b = { ...Object.fromEntries(form), keamanan };
     try {
       await api(editing?.id ? `/api/lokasi/${editing.id}` : '/api/lokasi', { method: editing?.id ? 'PUT' : 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(b) });
       setEditing(null); setMessage('Data lokasi berhasil disimpan.'); refresh();
@@ -1533,6 +1561,14 @@ function LocationAdmin({ locations, rooms, refresh, setMessage }) {
         <label>Nomor WhatsApp<input name="nomor_whatsapp" defaultValue={editing.nomor_whatsapp||''} placeholder="628123456789" required /></label>
         <label className="wide">Alamat<input name="alamat" defaultValue={editing.alamat||''} required /></label>
         <label className="wide">Info lingkungan<textarea name="info_lingkungan" rows="3" defaultValue={editing.info_lingkungan||''} /></label>
+        <fieldset className="adm-fieldset wide adm-safe">
+          <legend>Keamanan kos wanita</legend>
+          <p className="muted">Centang hanya yang benar-benar ada. Tampil di beranda dan detail kamar; bila kosong, bagian ini tidak ditampilkan.</p>
+          <div className="adm-safe-list">
+            {SECURITY_OPTIONS.map(o => <label key={o}><input type="checkbox" name="aman" value={o} defaultChecked={editing.keamanan?.includes(o)} />{o}</label>)}
+          </div>
+          <label>Lainnya (satu per baris)<textarea name="aman_lain" rows="2" placeholder="Contoh: Jam malam pukul 22.00" defaultValue={(editing.keamanan || []).filter(k => !SECURITY_OPTIONS.includes(k)).join('\n')} /></label>
+        </fieldset>
         <label className="wide">Peta Google Maps<input name="peta_embed" defaultValue={editing.peta_embed||''} placeholder="Tempel kode/link dari Google Maps, atau ketik alamat lengkap" /><small>Di Google Maps: Bagikan → Sematkan peta → Salin HTML, lalu tempel di sini. Link Google Maps biasa atau alamat lengkap juga bisa.</small></label>
         <div className="adm-form-actions wide"><button type="button" className="btn btn-line" onClick={() => setEditing(null)}>Batal</button><button className="btn btn-dark">Simpan</button></div>
       </form>
